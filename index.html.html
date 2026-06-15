@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>С Днем Рождения!</title>
+    <style>
+        * { box-sizing: border-box; touch-action: manipulation; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; 
+            background: linear-gradient(45deg, #ffdeeb, #ffe4e1, #e8d5f5, #ffb6c1, #fff0f5);
+            background-size: 500% 500%;
+            animation: gradientBG 8s ease infinite;
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; margin: 0; color: #4a354f; padding: 20px; overflow: hidden;
+            position: relative;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        #spark-field, #spark-field-fast, #trail-field { position: absolute; width: 100%; height: 100%; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+        /* Плавающая карточка */
+        .card { 
+            background: rgba(255, 255, 255, 0.55); 
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 2px solid rgba(255, 105, 180, 0.6);
+            padding: 35px 25px; 
+            border-radius: 35px; 
+            text-align: center; max-width: 380px; width: 100%; 
+            z-index: 10; position: relative;
+            animation: auraPulse 3s infinite alternate, floatCard 4s ease-in-out infinite;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes auraPulse {
+            0% { box-shadow: 0 0 30px rgba(255, 20, 147, 0.4), 0 0 60px rgba(255, 182, 193, 0.3); }
+            100% { box-shadow: 0 0 60px rgba(255, 20, 147, 0.8), 0 0 120px rgba(218, 112, 214, 0.7); }
+        }
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .screen { display: none; }
+        .active { display: block; animation: smoothPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes smoothPop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+
+        h1 { font-size: 24px; margin-top: 0; margin-bottom: 20px; color: #5a1e4a; text-shadow: 0 0 10px rgba(255,105,180,0.2); }
+        p { font-size: 16px; line-height: 1.6; margin-bottom: 25px; color: #443045; font-weight: bold; }
+        
+        .btn-container { 
+            display: flex; justify-content: center; align-items: center; gap: 15px; 
+            margin-top: 10px; min-height: 80px; position: relative; width: 100%;
+        }
+        
+        button { 
+            padding: 15px 30px; font-size: 16px; font-weight: bold; border-radius: 22px; border: none; cursor: pointer;
+            background: linear-gradient(135deg, #ff71ce 0%, #ffb6c1 50%, #b452ff 100%);
+            background-size: 200% auto; color: #fff; 
+            box-shadow: 0 6px 25px rgba(255, 113, 206, 0.6);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: btnGrad 3s linear infinite;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes btnGrad { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        button:active { transform: scale(0.9); }
+        
+        .btn-no { 
+            background: rgba(255, 255, 255, 0.85); color: #8e6291; border: 2px solid #ff71ce; 
+            box-shadow: none; position: absolute; z-index: 12; right: 15%; width: 35%;
+            transition: top 0.25s ease, left 0.25s ease, transform 1.8s cubic-bezier(0.55, 0.055, 0.675, 0.19), opacity 1.5s;
+}
+        
+        #yes-btn { position: absolute; left: 15%; width: 35%; z-index: 13; }
+        
+        .site-img { width: 100%; max-height: 200px; border-radius: 22px; margin-bottom: 20px; object-fit: cover; box-shadow: 0 8px 25px rgba(255,105,180,0.25); }
+
+        /* Вылетающая снизу картинка 6 */
+        .secret-img-6 {
+            width: 140px; height: 140px; object-fit: cover; border-radius: 25px;
+            border: 4px solid #ff71ce; position: absolute; bottom: -160px; left: 50%;
+            transform: translateX(-50%) translateY(300px); opacity: 0; z-index: 5;
+            box-shadow: 0 15px 35px rgba(255, 20, 147, 0.5);
+            transition: transform 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s;
+        }
+        .secret-img-6.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* СТИЛИ ДЛЯ ВЫЛЕТАЮЩИХ ПО БОКАМ КАРТИНОК */
+        .side-meme {
+            position: absolute; width: 110px; height: 110px; object-fit: cover;
+            border-radius: 18px; border: 3px solid #ff71ce; z-index: 2;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: transform 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.2) , opacity 0.5s;
+        }
+        
+        /* Начальные позиции за экраном */
+        .meme-left-top { top: 5%; left: -150px; transform: rotate(-15deg); }
+        .meme-right-mid { top: 42%; right: -150px; transform: rotate(15deg); }
+        .meme-left-bot { bottom: 5%; left: -150px; transform: rotate(-10deg); }
+
+        /* Состояние когда они заехали на экран */
+        .meme-left-top.fly-in { opacity: 1; transform: translateX(170px) rotate(-5deg); }
+        .meme-right-mid.fly-in { opacity: 1; transform: translateX(-170px) rotate(5deg); }
+        .meme-left-bot.fly-in { opacity: 1; transform: translateX(170px) rotate(8deg); }
+
+        /* Адаптив под маленькие экраны, чтобы мемы не налазили на карточку */
+        @media (max-width: 600px) {
+            .meme-left-top.fly-in { transform: translateX(155px) scale(0.85) rotate(-5deg); }
+            .meme-right-mid.fly-in { transform: translateX(-155px) scale(0.85) rotate(5deg); }
+            .meme-left-bot.fly-in { transform: translateX(155px) scale(0.85) rotate(8deg); }
+        }
+
+        /* Искры */
+        .spark { position: absolute; background: #ffffff; border-radius: 50%; pointer-events: none; animation: floatUp 6s infinite linear; box-shadow: 0 0 15px #fff, 0 0 25px #ff71ce; }
+        .spark-fast { position: absolute; background: #ffffff; border-radius: 50%; pointer-events: none; animation: floatUp 3.5s infinite linear; box-shadow: 0 0 20px #fff, 0 0 35px #b452ff; }
+        @keyframes floatUp { 
+            0% { transform: translateY(105vh) scale(0); opacity: 0; } 
+            20% { opacity: 1; } 
+            80% { opacity: 1; } 
+            100% { transform: translateY(-15vh) scale(1.5); opacity: 0; } 
+        }
+
+        .trail-item { position: absolute; background: #ff71ce; pointer-events: none; border-radius: 50%; animation: fadeOutItem 0.8s ease forwards; box-shadow: 0 0 12px #ff71ce, 0 0 20px #fff; }
+        @keyframes fadeOutItem { 0% { transform: scale(1) rotate(0deg); opacity: 1; } 100% { transform: scale(0) rotate(180deg); opacity: 0; } }
+
+        .confetti { position: absolute; width: 10px; height: 10px; z-index: 20; pointer-events: none; animation: burst 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+        @keyframes burst { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div id="spark-field"></div>
+<div id="spark-field-fast"></div>
+<div id="trail-field"></div>
+
+<img id="side-lt" src="7.jpg" class="side-meme meme-left-top" onerror="this.style.display='none'">
+<img id="side-rm" src="8.jpg" class="side-meme meme-right-mid" onerror="this.style.display='none'">
+<img id="side-lb" src="9.jpg" class="side-meme meme-left-bot" onerror="this.style.display='none'">
+<div class="card" id="main-card">
+    <div id="screen1" class="screen active">
+        <h1>С днём рождения, родной.</h1>
+        <p>Нажми да</p>
+        <div class="btn-container" id="start-buttons">
+            <button id="yes-btn" onclick="handleYesStart()">Да</button>
+            <button id="no-btn" class="btn-no" onclick="handleNoClick()" onmouseover="runAwayNo()" ontouchstart="runAwayNo()">Нет</button>
+        </div>
+    </div>
+
+    <div id="screen2" class="screen">
+        <img id="main-img" src="1.jpg" class="site-img" onerror="this.style.display='none'">
+        <h1 id="msg-title">🤍</h1>
+        <p id="msg-text">Текст</p>
+        <div class="btn-container" style="min-height: auto;">
+            <button id="next-btn" onclick="showNext()" style="width: 100%;">Далее</button>
+        </div>
+    </div>
+
+    <img id="hint-img-6" src="6.jpg" class="secret-img-6" onerror="this.style.display='none'">
+</div>
+
+<script>
+    const messages = [
+        { title: "🤍", text: "Я знаю, что я не самый лучший друг, как минимум потому, что я пропадаю, но я очень дорожу тобой", img: "1.jpg", sideImgs: ["7.jpg", "8.jpg", "9.jpg"] },
+        { title: "✨", text: "Я не умею это показывать словами, поэтому я пытаюсь дать тебе то, на что тебе не хватает денег или хотя бы порадовать так", img: "2.jpg", sideImgs: ["10.jpg", "11.jpg", "12.jpg"] },
+        { title: "Майлз...", text: "Мне очень приятно, что ты рядом со мной и я правда дорожу тобой как бы я себя не вел. Я очень рад, что ты мой друг и я искренне не хочу тебя потерять", img: "3.jpg", sideImgs: ["13.jpg", "14.jpg", "15.jpg"] },
+        { title: "Помнишь?", text: "Я рад, что тогда мы с тобой подружились в флуде. Может я стал хуже с того времени, но для меня ты с каждым днём становишься только лучше и приятнее", img: "4.jpg", sideImgs: ["16.jpg", "17.jpg", "18.jpg"] },
+        { title: "Самое главное ", text: "Тогда я не мог представить, что ты такой приятный человек и никогда не мог подумать, что ты станешь моим единственным и близким другом. С днем рождения!", img: "5.jpg", sideImgs: ["19.jpg", "20.jpg", "21.jpg"] }
+    ];
+
+    let currentMsg = 0;
+    let noClicks = 0;
+
+    function createConfetti() {
+        const colors = ['#ff71ce', '#01cdfe', '#05ffa1', '#b452ff', '#fffb96'];
+        for(let i=0; i<35; i++) {
+            const c = document.createElement('div');
+            c.className = 'confetti';
+            c.style.background = colors[Math.floor(Math.random() * colors.length)];
+            c.style.borderRadius = '50%';
+            const angle = Math.random() * Math.PI * 2;
+            const distance = Math.random() * 140 + 70;
+            c.style.setProperty('--x', Math.cos(angle) * distance + 'px');
+            c.style.setProperty('--y', Math.sin(angle) * distance + 'px');
+            c.style.left = '50%'; c.style.top = '50%';
+            document.getElementById('main-card').appendChild(c);
+            setTimeout(() => c.remove(), 800);
+        }
+    }
+
+    // КРАСИВЫЙ ПООЧЕРЕДНЫЙ ВЫЛЕТ БОКОВЫХ МЕМОВ
+    function triggerSideMemes() {
+        const lt = document.getElementById('side-lt');
+        const rm = document.getElementById('side-rm');
+        const lb = document.getElementById('side-lb');
+        
+        // Сначала прячем их обратно за экран
+        lt.classList.remove('fly-in');
+        rm.classList.remove('fly-in');
+        lb.classList.remove('fly-in');
+        
+        const currentSides = messages[currentMsg].sideImgs;
+        
+        // Меняем источники картинок
+        lt.src = currentSides[0];
+        rm.src = currentSides[1];
+        lb.src = currentSides[2];
+        
+        // Включаем отображение (на случай если падали в ошибку)
+        lt.style.display = 'block';
+        rm.style.display = 'block';
+        lb.style.display = 'block';
+
+        // Поочередный вылет с задержкой
+        setTimeout(() => { lt.classList.add('fly-in'); }, 150);
+        setTimeout(() => { rm.classList.add('fly-in'); }, 450);
+        setTimeout(() => { lb.classList.add('fly-in'); }, 750);
+    }
+function handleYesStart() {
+        createConfetti();
+        document.getElementById('hint-img-6').classList.remove('show');
+        document.querySelectorAll('.screen').forEach(x => x.classList.remove('active'));
+        document.getElementById('screen2').classList.add('active');
+        updateMessage();
+        triggerSideMemes();
+    }
+
+    function updateMessage() {
+        const msg = messages[currentMsg];
+        document.getElementById('msg-title').innerText = msg.title;
+        document.getElementById('msg-text').innerText = msg.text;
+        document.getElementById('main-img').src = msg.img;
+        document.getElementById('main-img').style.display = 'block';
+    }
+
+    function showNext() {
+        createConfetti();
+        if (currentMsg < messages.length - 1) { 
+            currentMsg++; 
+            updateMessage(); 
+            triggerSideMemes(); // Обновляем и запускаем мемы боковые
+        } else {
+            // ФИНАЛ: Прячем боковые мемы, чтобы не мешали
+            document.getElementById('side-lt').classList.remove('fly-in');
+            document.getElementById('side-rm').classList.remove('fly-in');
+            document.getElementById('side-lb').classList.remove('fly-in');
+
+            document.getElementById('msg-title').innerText = "Не по божески это все";
+            document.getElementById('msg-text').innerText = "Дальше бога нет";
+            
+            const imgElement = document.getElementById('main-img');
+            imgElement.src = "6.jpg"; 
+            imgElement.style.display = 'block';
+            
+            document.getElementById('next-btn').style.display = 'none';
+        }
+    }
+
+    function runAwayNo() {
+        if (noClicks >= 2) return;
+        const noBtn = document.getElementById('no-btn');
+        const container = document.getElementById('start-buttons');
+        
+        const maxX = container.clientWidth - noBtn.clientWidth;
+        const maxY = 40; 
+        
+        const randomX = Math.floor(Math.random() * maxX);
+        const randomY = Math.floor(Math.random() * maxY) - 20;
+        
+        noBtn.style.left = randomX + 'px';
+        noBtn.style.top = randomY + 'px';
+    }
+
+    function handleNoClick() {
+        noClicks++;
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const hintImg = document.getElementById('hint-img-6');
+        
+        if (noClicks === 1) {
+            yesBtn.style.transform = "scale(1.25)";
+            runAwayNo();
+        } else if (noClicks === 2) {
+            noBtn.style.position = 'fixed';
+            noBtn.style.top = '220vh'; 
+            noBtn.style.transform = "rotate(140deg) scale(0.6)";
+            
+            yesBtn.style.left = "50%";
+            yesBtn.style.transform = "translateX(-50%) scale(1.5)";
+            yesBtn.style.width = "70%";
+
+            setTimeout(() => { hintImg.classList.add('show'); }, 400);
+        }
+    }
+
+    // Искры заднего плана
+    function createSparks() {
+        const fieldSlow = document.getElementById('spark-field');
+        const fieldFast = document.getElementById('spark-field-fast');
+        
+        for(let i=0; i<30; i++) {
+            const s = document.createElement('div');
+            s.className = 'spark';
+            const size = Math.random() * 4 + 3;
+            s.style.width = s.style.height = size + 'px';
+            s.style.left = Math.random() * 100 + 'vw';
+            s.style.animationDelay = Math.random() * 6 + 's';
+            fieldSlow.appendChild(s);
+        }
+        for(let i=0; i<20; i++) {
+            const s = document.createElement('div');
+            s.className = 'spark-fast';
+            const size = Math.random() * 6 + 6;
+            s.style.width = s.style.height = size + 'px';
+            s.style.left = Math.random() * 100 + 'vw';
+            s.style.animationDelay = Math.random() * 4 + 's';
+            fieldFast.appendChild(s);
+        }
+    }
+    createSparks();
+// Шлейф
+    const trailField = document.getElementById('trail-field');
+    function spawnTrail(x, y) {
+        const item = document.createElement('div');
+        item.className = 'trail-item';
+        const size = Math.random() * 8 + 6;
+        item.style.width = item.style.height = size + 'px';
+        item.style.left = x - size/2 + 'px';
+        item.style.top = y - size/2 + 'px';
+        if(Math.random() > 0.5) item.style.borderRadius = '0px';
+        trailField.appendChild(item);
+        setTimeout(() => item.remove(), 800);
+    }
+    
+    window.addEventListener('mousemove', (e) => spawnTrail(e.clientX, e.clientY));
+    window.addEventListener('touchmove', (e) => {
+        if(e.touches.length > 0) spawnTrail(e.touches[0].clientX, e.touches[0].clientY);
+    });
+</script>
+</body>
+</html>
